@@ -2,6 +2,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { app } from '../config/firebase.js';
 import { User } from '../models/user.model.js';
 import crypto from 'crypto';
+import { redisClient } from '../../../shared/redis/redis.js';
 
 export const loginUserController = async (req, res) => {
   try {
@@ -27,6 +28,21 @@ export const loginUserController = async (req, res) => {
     }
     const sessionId = crypto.randomUUID();
 
+    const sessionKey = `session:${sessionId}`;
+
+    await redisClient.set(
+      sessionKey,
+      JSON.stringify({
+        userId: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+      }),
+      {
+        EX: 7 * 24 * 60 * 60,
+      },
+    );
+
     res.cookie('session', sessionId, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -41,6 +57,25 @@ export const loginUserController = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: `Login error: ${error.message || error}`,
+    });
+  }
+};
+
+export const logoutUserController = async (req, res) => {
+  try {
+    const { sessionId } = req.cookies;
+    const sessionKey = `session:${sessionId}`;
+
+    await redisClient.del(sessionKey);
+
+    res.clearCookie(session);
+
+    res.status(200).json({
+      message: 'Logout successfully',
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: `Error in logoutUserController: ${error.message || error}`,
     });
   }
 };
