@@ -5,10 +5,14 @@ dotenv.config();
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { router as userRoute } from './routes/user.route.js';
+import { connectRedis } from '../shared/redis/redis.js';
 
 const port = process.env.PORT || 8000;
 
 const app = express();
+
+await connectRedis();
+
 app.use(
   cors({
     origin: process.env.FRONTEND_URL,
