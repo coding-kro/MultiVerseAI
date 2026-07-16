@@ -4,6 +4,7 @@ import proxy from 'express-http-proxy';
 dotenv.config();
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import { router as userRoute } from './routes/user.route.js';
 
 const port = process.env.PORT || 8000;
 
@@ -17,7 +18,9 @@ app.use(
 
 app.use(cookieParser());
 
-app.use('/auth', proxy(process.env.AUTH_SERVICE_URL));
+app.use('/api/auth', proxy(process.env.AUTH_SERVICE_URL));
+
+app.use('/api', userRoute);
 
 app.get('/', (req, res) => {
   res.json({ message: 'hello from gateway' });
