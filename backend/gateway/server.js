@@ -1,17 +1,19 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import proxy from 'express-http-proxy';
-dotenv.config();
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+
 import { router as userRoute } from './routes/user.route.js';
 import { connectRedis } from '../shared/redis/redis.js';
+import { proxyWithHeader } from './utils/proxyWithHeader.js';
+import { protect } from './middleware/auth.middleware.js';
+
+dotenv.config();
 
 const port = process.env.PORT || 8000;
 
 const app = express();
-
-await connectRedis();
 
 app.use(
   cors({
@@ -23,13 +25,29 @@ app.use(
 app.use(cookieParser());
 
 app.use('/api/auth', proxy(process.env.AUTH_SERVICE_URL));
+app.use('/api/chat', protect, proxyWithHeader(process.env.CHAT_SERVICE_URL));
 
-app.use('/api', userRoute);
+app.use('/api', express.json(), userRoute);
 
 app.get('/', (req, res) => {
   res.json({ message: 'hello from gateway' });
 });
 
-app.listen(port, () => {
-  console.log(`gatway started at ${port}`);
-});
+const startGateway = async () => {
+  try {
+    await connectRedis();
+    console.log('Redis connected successfully.');
+
+    app.listen(port, () => {
+      console.log(`Gateway service running smoothly on port ${port}`);
+    });
+  } catch (error) {
+    console.error(
+      'Failed to start Gateway due to initialization error:',
+      error,
+    );
+    process.exit(1);
+  }
+};
+
+startGateway();

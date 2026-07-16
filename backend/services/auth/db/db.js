@@ -9,6 +9,5 @@ export const connectDB = async () => {
     console.log('DB connected');
   } catch (error) {
     console.log('Failed to connect DB: ', error);
-    process.exit(1);
   }
 };
