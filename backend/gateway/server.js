@@ -1,5 +1,5 @@
 import express from 'express';
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import proxy from 'express-http-proxy';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -8,8 +8,6 @@ import { router as userRoute } from './routes/user.route.js';
 import { connectRedis } from '../shared/redis/redis.js';
 import { proxyWithHeader } from './utils/proxyWithHeader.js';
 import { protect } from './middleware/auth.middleware.js';
-
-dotenv.config();
 
 const port = process.env.PORT || 8000;
 
@@ -26,6 +24,7 @@ app.use(cookieParser());
 
 app.use('/api/auth', proxy(process.env.AUTH_SERVICE_URL));
 app.use('/api/chat', protect, proxyWithHeader(process.env.CHAT_SERVICE_URL));
+app.use('/api/agent', protect, proxy(process.env.AGENT_SERVICE_URL));
 
 app.use('/api', express.json(), userRoute);
 

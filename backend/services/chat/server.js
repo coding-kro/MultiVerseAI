@@ -1,9 +1,7 @@
 import express from 'express';
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import { connectDB } from './db/db.js';
 import { router as chatRouter } from './routes/chat.route.js';
-
-dotenv.config();
 
 const port = process.env.PORT || 8002;
 

@@ -1,0 +1,35 @@
+import express from 'express';
+import 'dotenv/config';
+import { connectDB } from './db/db.js';
+import { router as agentRouter } from './routes/agent.route.js';
+
+const port = process.env.PORT || 8003;
+
+const app = express();
+
+app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.json({ message: 'hello from agent service' });
+});
+
+app.use('/', agentRouter);
+
+const startServer = async () => {
+  try {
+    await connectDB();
+    console.log('Database connected successfully.');
+
+    app.listen(port, () => {
+      console.log(`Agent service running smoothly on port ${port}`);
+    });
+  } catch (error) {
+    console.error(
+      'Failed to start the server due to DB connection error:',
+      error,
+    );
+    process.exit(1);
+  }
+};
+
+startServer();
