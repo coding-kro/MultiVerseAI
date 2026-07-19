@@ -3,6 +3,7 @@ import 'dotenv/config';
 import proxy from 'express-http-proxy';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
 
 import { router as userRoute } from './routes/user.route.js';
 import { connectRedis } from '../shared/redis/redis.js';
@@ -21,6 +22,7 @@ app.use(
 );
 
 app.use(cookieParser());
+app.use(morgan('dev'));
 
 app.use('/api/auth', proxy(process.env.AUTH_SERVICE_URL));
 app.use('/api/chat', protect, proxyWithHeader(process.env.CHAT_SERVICE_URL));

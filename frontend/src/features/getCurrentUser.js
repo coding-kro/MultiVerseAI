@@ -6,7 +6,10 @@ export const getCurrentUser = async () => {
 
     return data;
   } catch (error) {
-    console.log(error);
+    console.error(
+      'Unexpected error fetching current user:',
+      error?.response?.data?.message || error.message,
+    );
     return null;
   }
 };

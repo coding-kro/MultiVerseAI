@@ -5,7 +5,7 @@ const logout = async () => {
     const { data } = await api.get('/api/auth/logout');
     console.log('Logout feature', data);
   } catch (error) {
-    console.log(error);
+    console.error('Logout failed:', error?.response?.data || error.message);
   }
 };
 

@@ -19,26 +19,27 @@ workflow.addNode('ppt', pptAgent);
 workflow.addNode('imageGen', imageGenAgent);
 
 workflow.addEdge('__start__', 'router');
+
 workflow.addConditionalEdges(
   'router',
   (state) => {
     switch (state.agent) {
-      case chat:
+      case "chat":
         return 'chat';
 
-      case search:
+      case "search":
         return 'search';
 
-      case coding:
+      case "coding":
         return 'coding';
 
-      case pdf:
+      case "pdf":
         return 'pdf';
 
-      case ppt:
+      case "ppt":
         return 'ppt';
 
-      case imageGen:
+      case "imageGen":
         return 'imageGen';
 
       default:
