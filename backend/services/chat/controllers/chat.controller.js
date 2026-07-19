@@ -11,7 +11,7 @@ export const createConversationController = async (req, res) => {
         message: 'Unauthorized: User ID is missing or invalid',
       });
     }
-    console.log(userId);
+    // console.log(userId);
 
     const conversation = await Conversation.create({
       userId,
@@ -44,7 +44,7 @@ export const getConversationsController = async (req, res) => {
       });
     }
 
-    console.log(userId);
+    // console.log(userId);
 
     const conversations = await Conversation.find({
       userId,

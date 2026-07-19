@@ -63,12 +63,14 @@ export const loginUserController = async (req, res) => {
 
 export const logoutUserController = async (req, res) => {
   try {
-    const { sessionId } = req.cookies;
-    const sessionKey = `session:${sessionId}`;
+    const { session: sessionId } = req.cookies;
 
-    await redisClient.del(sessionKey);
+    if (sessionId) {
+      const sessionKey = `session:${sessionId}`;
+      await redisClient.del(sessionKey);
+    }
 
-    res.clearCookie(session);
+    res.clearCookie('session');
 
     res.status(200).json({
       message: 'Logout successfully',

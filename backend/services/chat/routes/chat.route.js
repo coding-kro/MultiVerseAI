@@ -10,7 +10,7 @@ import {
 export const router = Router();
 
 router.post('/create-conversation', createConversationController);
-router.get('/get-conversation', getConversationsController);
+router.get('/get-conversations', getConversationsController);
 router.patch('/update-conversation', updateConversationController);
 router.post('/save-message', saveMessageController);
 router.get('/get-messages/:conversationId', getMessageController);
