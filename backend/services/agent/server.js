@@ -2,6 +2,7 @@ import express from 'express';
 import 'dotenv/config';
 import { connectDB } from './db/db.js';
 import { router as agentRouter } from './routes/agent.route.js';
+import { connectRedis } from '../../shared/redis/redis.js';
 
 const port = process.env.PORT || 8003;
 
@@ -19,6 +20,9 @@ const startServer = async () => {
   try {
     await connectDB();
     console.log('Database connected successfully.');
+
+    await connectRedis();
+    console.log('Auth Redis connected successfully.');
 
     app.listen(port, () => {
       console.log(`Agent service running smoothly on port ${port}`);

@@ -1,10 +1,17 @@
 import axios from 'axios';
 import { graph } from '../graph/graph.js';
+import { addMessage } from '../config/memory.js';
 
 export const agent = async (req, res) => {
-  try {
-    const { prompt, conversationId } = req.body;
+  const { prompt, conversationId } = req.body;
 
+  if (!prompt || !conversationId) {
+    return res
+      .status(400)
+      .json({ message: 'Missing prompt or conversationId' });
+  }
+
+  try {
     const data = await axios.post(
       `${process.env.CHAT_SERVICE_URL}/save-message`,
       {
@@ -21,11 +28,17 @@ export const agent = async (req, res) => {
 
     const response = result.aiResponse;
 
-    await axios.post(`${process.env.CHAT_SERVICE_URL}/save-message`, {
-      conversationId,
-      role: 'assistant',
-      content: response,
-    });
+    await Promise.all([
+      addMessage({ conversationId, role: 'user', prompt }),
+
+      addMessage({ conversationId, role: 'assistant', response }),
+
+      axios.post(`${process.env.CHAT_SERVICE_URL}/save-message`, {
+        conversationId,
+        role: 'assistant',
+        content: response,
+      }),
+    ]);
 
     return res.status(200).json(response);
   } catch (error) {

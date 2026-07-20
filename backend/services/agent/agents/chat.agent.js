@@ -1,7 +1,16 @@
+import {
+  AIMessage,
+  HumanMessage,
+  SystemMessage,
+} from '@langchain/core/messages';
 import { getModel } from '../config/llmModels.js';
+import { getMemory } from '../config/memory.js';
 
 export const chatAgent = async (state) => {
   const llm = await getModel('chat');
+
+  const history = await getMemory(state.conversationId);
+
   const systemPrompt = `You are MultiVerse AI, an intelligent AI assistant.
 
   Rules:
@@ -21,16 +30,19 @@ export const chatAgent = async (state) => {
   - Never generate large walls of text.
   `;
 
-  const response = await llm.invoke([
-    {
-      role: 'system',
-      content: systemPrompt,
-    },
-    {
-      role: 'human',
-      content: state.prompt,
-    },
-  ]);
+  const messages = [new SystemMessage(systemPrompt)];
+
+  if (history?.messages) {
+    history.messages.forEach((msg) => {
+      if (msg.role === 'user') messages.push(new HumanMessage(msg.content));
+      else if (msg.role === 'assistant')
+        messages.push(new AIMessage(msg.content));
+    });
+  }
+
+  messages.push(new HumanMessage(state.prompt));
+
+  const response = await llm.invoke(messages);
 
   return {
     ...state,
