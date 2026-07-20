@@ -3,6 +3,13 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import sendMessage from '../features/sendMessage.js';
 import { addMessage } from '../redux/messageSlice.js';
+import { createConversation } from '../features/createConversation.js';
+import {
+  addConversation,
+  setConvTitle,
+  setSelectConversation,
+} from '../redux/conversationSlice.js';
+import { updateConversation } from '../features/updateConversation.js';
 
 const Chatinput = () => {
   const [value, setValue] = useState('');
@@ -15,9 +22,33 @@ const Chatinput = () => {
 
     if (!trimmedValue || isLoading) return;
 
+    let conversation = selectedConversation;
+
+    if (!conversation) {
+      const conv = await createConversation();
+
+      dispatch(setSelectConversation(conv));
+      dispatch(addConversation(conv));
+      conversation = conv;
+    }
+
+    if (conversation.title === 'New Chat') {
+      await updateConversation({
+        id: conversation?._id,
+        title: value.trim(),
+      });
+
+      dispatch(
+        setConvTitle({
+          conversationId: conversation?._id,
+          title: value.slice(0, 40),
+        }),
+      );
+    }
+
     const payload = {
       prompt: trimmedValue,
-      conversationId: selectedConversation?._id,
+      conversationId: conversation?._id,
     };
 
     dispatch(addMessage({ role: 'user', content: trimmedValue }));
@@ -50,7 +81,7 @@ const Chatinput = () => {
           value={value}
           disabled={isLoading}
           placeholder="Ask Anything..."
-          rows={2}
+          rows={3}
           className="w-full bg-transparent outline-none resize-none text-[14px] text-slate-200 placeholder:text-slate-600 leading-relaxed scrollbar-none [&::-webkit-scrollbar]:hidden disabled:opacity-50"
         />
         <div className="flex items-center justify-between">

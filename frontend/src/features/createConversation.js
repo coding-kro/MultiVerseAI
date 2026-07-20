@@ -3,13 +3,13 @@ import { api } from '../utils/axios.js';
 export const createConversation = async () => {
   try {
     const { data } = await api.post('/api/chat/create-conversation');
-    return data;
+    return data.conversation;
   } catch (error) {
     console.error(
       'Failed to create conversation:',
       error?.response?.data || error.message,
     );
 
-    return [];
+    return null;
   }
 };

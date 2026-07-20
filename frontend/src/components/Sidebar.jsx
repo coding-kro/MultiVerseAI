@@ -13,11 +13,9 @@ import {
 import { getConversations } from '../features/getConversations.js';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  addConversation,
   setConversations,
   setSelectConversation,
 } from '../redux/conversationSlice.js';
-import { createConversation } from '../features/createConversation.js';
 import logout from '../features/logout.js';
 import { setUserdata } from '../redux/userSlice.js';
 
@@ -51,25 +49,6 @@ const Sidebar = () => {
       fetchConversations();
     }
   }, [userData?.userId, dispatch]);
-
-  const handleCreateConversation = async () => {
-    if (isCreating) return;
-
-    setIsCreating(true);
-    try {
-      const data = await createConversation();
-      if (data) {
-        dispatch(addConversation(data));
-        dispatch(setSelectConversation(data));
-      }
-
-      if (window.innerWidth < 1024) setCollapsed(true);
-    } catch (error) {
-      console.error('Failed to create conversation:', error);
-    } finally {
-      setIsCreating(false);
-    }
-  };
 
   const handleLogout = async () => {
     try {
@@ -118,7 +97,7 @@ const Sidebar = () => {
           </button>
 
           <button
-            onClick={handleCreateConversation}
+            onClick={() => dispatch(setSelectConversation(null))}
             disabled={isCreating}
             aria-label="New chat"
             className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-white/5 transition-colors duration-150 bg-transparent border-none cursor-pointer disabled:opacity-50"
@@ -135,7 +114,7 @@ const Sidebar = () => {
               const isActive = selectedConversation?._id === conv?._id;
               return (
                 <div
-                  key={conv._id}
+                  key={conv?._id}
                   onClick={() => dispatch(setSelectConversation(conv))}
                   className={`flex items-center justify-center cursor-pointer mb-0.5 w-9 h-9 rounded-[10px] border transition-colors duration-150 ${
                     isActive
@@ -195,7 +174,7 @@ const Sidebar = () => {
               free
             </span>
             <button
-              onClick={handleCreateConversation}
+              onClick={() => dispatch(setSelectConversation(null))}
               disabled={isCreating}
               aria-label="New chat"
               className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/5 transition-colors duration-150 bg-transparent border-none cursor-pointer disabled:opacity-50"
@@ -207,7 +186,7 @@ const Sidebar = () => {
           {/* New chat */}
           <div className="px-4 pt-4 pb-1 shrink-0">
             <button
-              onClick={handleCreateConversation}
+              onClick={() => dispatch(setSelectConversation(null))}
               disabled={isCreating}
               className="w-full flex items-center justify-center gap-2 text-sm font-medium text-white bg-linear-to-br from-indigo-500 to-violet-700 rounded-xl py-2.5 border-none cursor-pointer hover:opacity-90 transition-opacity duration-150 disabled:opacity-70 disabled:cursor-not-allowed"
             >
@@ -234,7 +213,7 @@ const Sidebar = () => {
 
               return (
                 <div
-                  key={conv._id}
+                  key={conv?._id}
                   onClick={() => {
                     dispatch(setSelectConversation(conv));
                     if (window.innerWidth < 1024) setCollapsed(true);

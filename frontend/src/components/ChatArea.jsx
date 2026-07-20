@@ -16,6 +16,10 @@ const ChatArea = () => {
     const fetchMessages = async () => {
       if (!selectedConversation) return;
 
+      dispatch(setMessages([]));
+
+      if (selectedConversation.title === 'New Chat') return;
+
       try {
         const data = await getMessages(selectedConversation._id);
 
@@ -32,7 +36,7 @@ const ChatArea = () => {
     return () => {
       isActive = false;
     };
-  }, [selectedConversation, dispatch]);
+  }, [selectedConversation?._id, dispatch]);
 
   return (
     <div className="flex flex-1 flex-col">
