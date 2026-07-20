@@ -3,7 +3,7 @@ import { graph } from '../graph/graph.js';
 import { addMessage } from '../config/memory.js';
 
 export const agent = async (req, res) => {
-  const { prompt, conversationId } = req.body;
+  const { prompt, conversationId, agent } = req.body;
 
   if (!prompt || !conversationId) {
     return res
@@ -24,23 +24,29 @@ export const agent = async (req, res) => {
     const result = await graph.invoke({
       prompt,
       conversationId,
+      agent,
     });
 
     const response = result.aiResponse;
+    const images = result.images || [];
 
     await Promise.all([
-      addMessage({ conversationId, role: 'user', prompt }),
+      addMessage({ conversationId, role: 'user', content: prompt }),
 
-      addMessage({ conversationId, role: 'assistant', response }),
+      addMessage({ conversationId, role: 'assistant', content: response }),
 
       axios.post(`${process.env.CHAT_SERVICE_URL}/save-message`, {
         conversationId,
         role: 'assistant',
         content: response,
+        images,
       }),
     ]);
 
-    return res.status(200).json(response);
+    return res.status(200).json({
+      answer: response,
+      images,
+    });
   } catch (error) {
     return res.status(500).json({
       message: `Error in agent controller ${error.message || error}`,

@@ -109,7 +109,7 @@ export const updateConversationController = async (req, res) => {
 
 export const saveMessageController = async (req, res) => {
   try {
-    const { conversationId, role, content } = req.body;
+    const { conversationId, role, content, images } = req.body;
 
     if (!conversationId || !role || !content) {
       return res.status(400).json({
@@ -122,6 +122,7 @@ export const saveMessageController = async (req, res) => {
       conversationId,
       content,
       role,
+      images,
     });
 
     return res.status(201).json({

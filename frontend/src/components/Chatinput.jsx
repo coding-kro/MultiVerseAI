@@ -1,4 +1,16 @@
-import { Mic, Paperclip, Send, Loader2 } from 'lucide-react'; // Added Loader2 for spinner
+import {
+  Mic,
+  Paperclip,
+  Send,
+  Loader2,
+  Zap,
+  MessageSquare,
+  Code2,
+  FileText,
+  Presentation,
+  Globe,
+  ImageIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import sendMessage from '../features/sendMessage.js';
@@ -14,6 +26,7 @@ import { updateConversation } from '../features/updateConversation.js';
 const Chatinput = () => {
   const [value, setValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedAgent, setSelectedAgent] = useState('Auto');
   const { selectedConversation } = useSelector((state) => state.conversation);
   const dispatch = useDispatch();
 
@@ -49,6 +62,7 @@ const Chatinput = () => {
     const payload = {
       prompt: trimmedValue,
       conversationId: conversation?._id,
+      agent: selectedAgent.toLowerCase(),
     };
 
     dispatch(addMessage({ role: 'user', content: trimmedValue }));
@@ -57,7 +71,13 @@ const Chatinput = () => {
 
     try {
       const data = await sendMessage(payload);
-      dispatch(addMessage({ role: 'assistant', content: data }));
+      dispatch(
+        addMessage({
+          role: 'assistant',
+          content: data.answer,
+          images: data.images,
+        }),
+      );
     } catch (error) {
       console.error('Failed to send message:', error);
     } finally {
@@ -72,9 +92,41 @@ const Chatinput = () => {
     }
   };
 
+  const agents = [
+    { id: 'auto', icon: Zap, label: 'Auto' },
+    { id: 'chat', icon: MessageSquare, label: 'Chat' },
+    { id: 'coding', icon: Code2, label: 'Coding' },
+    { id: 'pdf', icon: FileText, label: 'PDF' },
+    { id: 'ppt', icon: Presentation, label: 'PPT' },
+    { id: 'image', icon: ImageIcon, label: 'Image' },
+    { id: 'search', icon: Globe, label: 'Search' },
+  ];
+
   return (
     <div className="w-full overflow-hidden px-3 md:px-5 py-4 border-t border-white/6 bg-[#0d0f14]">
       <div className="flex flex-col gap-2 bg-white/3 border border-white/7 rounded-2xl px-4 pt-3.5 pb-3">
+        <div className="flex w-[80%] gap-2 pr-2 flex-wrap">
+          {agents.map((agent) => {
+            const isActive = selectedAgent === agent.label;
+            const Icon = agent.icon;
+
+            return (
+              <div
+                key={agent.id}
+                onClick={() => setSelectedAgent(agent?.label)}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium border cursor-pointer transition-all  ${isActive ? 'bg-linear-to-r from-indigo-500 to-violet-600 text-white border-transparent shadow-[0_1px_8px_rgba(99,102,241,.35)]' : 'bg-white/3 text-slate-400 border-white/6 hover:bg-white/7'}`}
+              >
+                <Icon
+                  size={14}
+                  className={isActive ? 'text-white' : 'text-slate-500'}
+                />
+
+                {agent.label}
+              </div>
+            );
+          })}
+        </div>
+
         <textarea
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}

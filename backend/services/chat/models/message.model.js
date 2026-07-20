@@ -5,15 +5,21 @@ const messageModel = new Schema(
     conversationId: {
       type: Schema.Types.ObjectId,
       ref: 'Conversation',
+      required: true,
     },
     role: {
-      type: 'String',
+      type: String,
       enum: ['user', 'assistant'],
+      required: true,
     },
     content: {
       type: String,
       trim: true,
       required: true,
+    },
+    images: {
+      type: [String],
+      default: [],
     },
   },
   { timestamps: true },
