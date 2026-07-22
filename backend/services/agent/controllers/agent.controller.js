@@ -27,8 +27,9 @@ export const agent = async (req, res) => {
       agent,
     });
 
-    const response = result.aiResponse;
-    const images = result.images || [];
+    const response = result?.aiResponse;
+    const images = result?.images || [];
+    const artifacts = result?.artifacts || [];
 
     await Promise.all([
       addMessage({ conversationId, role: 'user', content: prompt }),
@@ -40,12 +41,20 @@ export const agent = async (req, res) => {
         role: 'assistant',
         content: response,
         images,
+        artifacts,
       }),
     ]);
+    // console.log('RESULT', result);
+    console.log('RESULT ARTIFACT', result.artifacts);
+
+    // console.log('RESPONSE', response);
+    // console.log('RESPONSE ARTIFACTS', response?.artifacts);
+    // console.log('ARTIFACTS', artifacts);
 
     return res.status(200).json({
       answer: response,
       images,
+      artifacts,
     });
   } catch (error) {
     return res.status(500).json({
