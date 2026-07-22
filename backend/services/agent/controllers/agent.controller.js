@@ -45,7 +45,7 @@ export const agent = async (req, res) => {
       }),
     ]);
     // console.log('RESULT', result);
-    console.log('RESULT ARTIFACT', result.artifacts);
+    // console.log('RESULT ARTIFACT', result.artifacts);
 
     // console.log('RESPONSE', response);
     // console.log('RESPONSE ARTIFACTS', response?.artifacts);

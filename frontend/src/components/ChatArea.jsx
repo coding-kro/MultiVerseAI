@@ -4,7 +4,7 @@ import Nav from './Nav';
 import MessageList from './MessageList';
 import Chatinput from './Chatinput';
 import getMessages from '../features/getMessages.js';
-import { setMessages } from '../redux/messageSlice.js';
+import { setArtifacts, setMessages } from '../redux/messageSlice.js';
 
 const ChatArea = () => {
   const { selectedConversation } = useSelector((state) => state.conversation);
@@ -22,9 +22,14 @@ const ChatArea = () => {
 
       try {
         const data = await getMessages(selectedConversation._id);
+        // console.log('CHAT AREA', data);
 
         if (isActive && data?.messages) {
           dispatch(setMessages(data.messages));
+          const latestArtifactMessage = [...data.messages]
+            .reverse()
+            .find((msg) => msg.artifacts && msg.artifacts.length > 0);
+          dispatch(setArtifacts(latestArtifactMessage.artifacts || []));
         }
       } catch (error) {
         console.error('Failed to fetch messages:', error);

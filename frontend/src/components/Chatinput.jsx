@@ -14,7 +14,7 @@ import {
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import sendMessage from '../features/sendMessage.js';
-import { addMessage } from '../redux/messageSlice.js';
+import { addMessage, setArtifacts } from '../redux/messageSlice.js';
 import { createConversation } from '../features/createConversation.js';
 import {
   addConversation,
@@ -71,6 +71,8 @@ const Chatinput = () => {
 
     try {
       const data = await sendMessage(payload);
+      dispatch(setArtifacts(data?.artifacts || []));
+
       dispatch(
         addMessage({
           role: 'assistant',
@@ -78,6 +80,8 @@ const Chatinput = () => {
           images: data?.images,
         }),
       );
+
+      // console.log('CHAT INPUT', data);
     } catch (error) {
       console.error('Failed to send message:', error);
     } finally {

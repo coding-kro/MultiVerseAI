@@ -40,9 +40,6 @@ const MessageList = () => {
               <button
                 key={suggestion}
                 className="text-[12px] text-slate-400 bg-white/4 border border-white/7 px-3.5 py-1.5 rounded-lg hover:bg-white/8 hover:text-slate-200 transition-colors duration-150 cursor-pointer"
-                onClick={() =>
-                  console.log('TODO: Wire this up to send a message')
-                }
               >
                 {suggestion}
               </button>
