@@ -6,7 +6,7 @@ const uploadImage = async (fileBuffer, folder = 'MultiverseAI') => {
       const stream = cloudinary.uploader.upload_stream(
         {
           folder,
-          resource_type: 'image',
+          resource_type: 'auto',
         },
         (error, result) => {
           if (error) return reject(error);
@@ -18,7 +18,7 @@ const uploadImage = async (fileBuffer, folder = 'MultiverseAI') => {
       stream.end(fileBuffer);
     });
 
-    // console.log(result);
+    // console.log('UPLOAD RESULT', result);
 
     return {
       url: result.secure_url, // publicId: result.public_id,
