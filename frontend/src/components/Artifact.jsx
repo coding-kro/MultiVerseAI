@@ -19,7 +19,7 @@ const Artifact = () => {
 
   const { artifacts } = useSelector((state) => state.message);
 
-  if (artifacts.length === 0) return;
+  if (!artifacts || artifacts.length === 0) return null;
 
   const file = artifacts[0]?.files[activeFile];
   ///console.log('FILE', file);
@@ -71,9 +71,9 @@ ${htmlFile?.content || ''}
     if (name.endsWith('.tsx')) return 'typescript';
     if (name.endsWith('.json')) return 'json';
     if (name.endsWith('.py')) return 'python';
-    if (name.endsWith('.cpp')) return 'c++';
+    if (name.endsWith('.cpp')) return 'cpp';
     if (name.endsWith('.c')) return 'c';
-    return 'planetext';
+    return 'plaintext';
   };
 
   return (
@@ -139,6 +139,7 @@ ${htmlFile?.content || ''}
             <div className="flex h-auto border-b border-white/6 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden shrink-0">
               {artifacts[0]?.files?.map((f, index) => (
                 <button
+                  key={f?.name || index}
                   onClick={() => setActiveFile(index)}
                   className={`px-4 py-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 border-r border-white/5 relative cursor-pointer bg-transparent ${activeFile === index ? 'text-indigo-400' : 'text-slate-500 hover:text-slate-300'}`}
                 >

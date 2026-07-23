@@ -26,7 +26,7 @@ import { updateConversation } from '../features/updateConversation.js';
 const Chatinput = () => {
   const [value, setValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedAgent, setSelectedAgent] = useState('Auto');
+  const [selectedAgent, setSelectedAgent] = useState('auto');
   const { selectedConversation } = useSelector((state) => state.conversation);
   const dispatch = useDispatch();
 
@@ -62,7 +62,7 @@ const Chatinput = () => {
     const payload = {
       prompt: trimmedValue,
       conversationId: conversation?._id,
-      agent: selectedAgent.toLowerCase(),
+      agent: selectedAgent,
     };
 
     dispatch(addMessage({ role: 'user', content: trimmedValue }));
@@ -102,7 +102,7 @@ const Chatinput = () => {
     { id: 'coding', icon: Code2, label: 'Coding' },
     { id: 'pdf', icon: FileText, label: 'PDF' },
     { id: 'ppt', icon: Presentation, label: 'PPT' },
-    { id: 'image', icon: ImageIcon, label: 'Image' },
+    { id: 'imageGen', icon: ImageIcon, label: 'Image Gen' },
     { id: 'search', icon: Globe, label: 'Search' },
   ];
 
@@ -111,13 +111,13 @@ const Chatinput = () => {
       <div className="flex flex-col gap-2 bg-white/3 border border-white/7 rounded-2xl px-4 pt-3.5 pb-3">
         <div className="flex w-[80%] gap-2 pr-2 flex-wrap">
           {agents.map((agent) => {
-            const isActive = selectedAgent === agent.label;
+            const isActive = selectedAgent === agent.id;
             const Icon = agent.icon;
 
             return (
               <div
                 key={agent.id}
-                onClick={() => setSelectedAgent(agent?.label)}
+                onClick={() => setSelectedAgent(agent?.id)}
                 className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium border cursor-pointer transition-all  ${isActive ? 'bg-linear-to-r from-indigo-500 to-violet-600 text-white border-transparent shadow-[0_1px_8px_rgba(99,102,241,.35)]' : 'bg-white/3 text-slate-400 border-white/6 hover:bg-white/7'}`}
               >
                 <Icon

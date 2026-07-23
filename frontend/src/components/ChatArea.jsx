@@ -29,7 +29,7 @@ const ChatArea = () => {
           const latestArtifactMessage = [...data.messages]
             .reverse()
             .find((msg) => msg.artifacts && msg.artifacts.length > 0);
-          dispatch(setArtifacts(latestArtifactMessage.artifacts || []));
+          dispatch(setArtifacts(latestArtifactMessage?.artifacts || []));
         }
       } catch (error) {
         console.error('Failed to fetch messages:', error);
