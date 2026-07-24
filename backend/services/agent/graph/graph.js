@@ -16,7 +16,7 @@ workflow.addNode('search', searchAgent);
 workflow.addNode('coding', codingAgent);
 workflow.addNode('pdf', pdfAgent);
 workflow.addNode('ppt', pptAgent);
-workflow.addNode('imageGen', imageGenAgent);
+workflow.addNode('imagegen', imageGenAgent);
 
 workflow.addEdge('__start__', 'router');
 
@@ -24,23 +24,23 @@ workflow.addConditionalEdges(
   'router',
   (state) => {
     switch (state.agent) {
-      case "chat":
+      case 'chat':
         return 'chat';
 
-      case "search":
+      case 'search':
         return 'search';
 
-      case "coding":
+      case 'coding':
         return 'coding';
 
-      case "pdf":
+      case 'pdf':
         return 'pdf';
 
-      case "ppt":
+      case 'ppt':
         return 'ppt';
 
-      case "imageGen":
-        return 'imageGen';
+      case 'imagegen':
+        return 'imagegen';
 
       default:
         return 'chat';
@@ -52,7 +52,7 @@ workflow.addConditionalEdges(
     coding: 'coding',
     pdf: 'pdf',
     ppt: 'ppt',
-    imageGen: 'imageGen',
+    imagegen: 'imagegen',
   },
 );
 
@@ -62,6 +62,6 @@ workflow.addEdge('chat', '__end__');
 workflow.addEdge('coding', '__end__');
 workflow.addEdge('pdf', '__end__');
 workflow.addEdge('ppt', '__end__');
-workflow.addEdge('imageGen', '__end__');
+workflow.addEdge('imagegen', '__end__');
 
 export const graph = workflow.compile();

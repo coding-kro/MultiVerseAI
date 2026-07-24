@@ -31,40 +31,17 @@ export const imageGenAgent = async (state) => {
     `);
 
     const prompt = res.content.trim();
-    // console.log('PROMPT', prompt);
 
     const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`;
 
-    // console.log('IMAGE URL', imageUrl);
-
-    // console.log('Step 1: Prompt generated');
-
-    // Download image
     const imageRes = await axios.get(imageUrl, {
       responseType: 'arraybuffer',
     });
 
-    // console.log('Step 2: Image downloaded');
-    // console.log('IMAGE RES', imageRes);
-
-    // Convert ArrayBuffer to Buffer
     const imageBuffer = Buffer.from(imageRes.data);
-
-    // console.log(imageRes.data);
-    // console.log(imageBuffer);
-    // console.log(Buffer.isBuffer(imageBuffer));
-    // console.log(imageBuffer.length);
-
-    // console.log('Step 3: Buffer created');
-    // Upload to Cloudinary
 
     const publicId = `image-${Date.now()}`;
     const uploadedImage = await uploadFile(imageBuffer, publicId, 'jpg');
-
-    // console.log('Step 4: Uploaded to Cloudinary');
-
-    // console.log('CLOUDINARY DATA', uploadedImage);
-    // console.log('CLOUDINARY DATA URL', uploadedImage.url);
 
     const downloadUrl = uploadedImage.url.replace(
       '/upload/',

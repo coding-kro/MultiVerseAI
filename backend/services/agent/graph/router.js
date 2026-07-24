@@ -54,6 +54,11 @@ export const router = async (state) => {
   imageGen:
   Generate image
   create image
+  Draw
+  Illustrate
+  Paint
+  Sketch
+  Render
 
   Return ONLY one word:
 
@@ -62,7 +67,7 @@ export const router = async (state) => {
   coding
   pdf
   ppt
-  imageGen
+  imagegen
 
   User Query:
   ${state.prompt}
@@ -70,8 +75,10 @@ export const router = async (state) => {
 
   const response = await llm.invoke(prompt);
 
+  const agent = response.content.trim().toLowerCase();
+
   return {
     ...state,
-    agent: response.content.trim().toLowerCase(),
+    agent,
   };
 };
