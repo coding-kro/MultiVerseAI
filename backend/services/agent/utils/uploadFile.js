@@ -1,12 +1,15 @@
 import cloudinary from '../config/cloudinary.js';
 
-const uploadImage = async (fileBuffer, folder = 'MultiverseAI') => {
+const uploadFile = async (fileBuffer, publicId, format) => {
   try {
     const result = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         {
-          folder,
+          folder: 'MultiverseAI',
           resource_type: 'auto',
+          public_id: publicId,
+          format,
+          overwrite: true,
         },
         (error, result) => {
           if (error) return reject(error);
@@ -32,4 +35,4 @@ const uploadImage = async (fileBuffer, folder = 'MultiverseAI') => {
   }
 };
 
-export default uploadImage;
+export default uploadFile;

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { getModel } from '../config/llmModels.js';
-import uploadImage from '../utils/uploadImage.js';
+import uploadFile from '../utils/uploadFile.js';
 
 export const imageGenAgent = async (state) => {
   try {
@@ -57,22 +57,23 @@ export const imageGenAgent = async (state) => {
 
     // console.log('Step 3: Buffer created');
     // Upload to Cloudinary
-    const uploadedImage = await uploadImage(imageBuffer);
+
+    const publicId = `image-${Date.now()}`;
+    const uploadedImage = await uploadFile(imageBuffer, publicId, 'jpg');
 
     // console.log('Step 4: Uploaded to Cloudinary');
 
     // console.log('CLOUDINARY DATA', uploadedImage);
     // console.log('CLOUDINARY DATA URL', uploadedImage.url);
 
+    const downloadUrl = uploadedImage.url.replace(
+      '/upload/',
+      '/upload/fl_attachment/',
+    );
+
     return {
       ...state,
-      aiResponse: `
- 🖼️ Image Generated Successfully
-  
-  ![Generated Image](${uploadedImage.url})
-  
-  [Download Image](${uploadedImage.url})
-  `,
+      aiResponse: `# 🖼️ Image Generated Successfully\n\n![Generated Image](${uploadedImage.url})\n\n[⬇️ Download Image](${downloadUrl})`,
     };
   } catch (error) {
     return {

@@ -1,6 +1,6 @@
 import { getModel } from '../config/llmModels.js';
 import { generatePdf } from '../utils/generatePdf.js';
-import uploadImage from '../utils/uploadImage.js';
+import uploadFile from '../utils/uploadFile.js';
 
 export const pdfAgent = async (state) => {
   try {
@@ -42,11 +42,18 @@ export const pdfAgent = async (state) => {
 
     const pdfBuffer = await generatePdf(data);
 
-    const uploadedPdf = await uploadImage(pdfBuffer);
+    const publicId = `pdf-${Date.now()}`;
+
+    const uploadedPdf = await uploadFile(pdfBuffer, publicId, 'pdf');
+
+    const downloadUrl = uploadedPdf.url.replace(
+      '/upload/',
+      '/upload/fl_attachment/',
+    );
 
     return {
       ...state,
-      aiResponse: `# PDF Generated\n\n**${data.title}**\n\n[📄 Download PDF](${uploadedPdf.url})`,
+      aiResponse: `# PDF Generated\n\n**${data.title}**\n\n[📄 Download PDF](${downloadUrl})`,
     };
   } catch (error) {
     console.log(error);
