@@ -1,6 +1,6 @@
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { getModel } from '../config/llmModels.js';
-import fs from 'fs';
+import fs from 'fs/promises';
 import { deductCredits } from '../utils/deductCredits.js';
 
 export const imageAnalyzer = async (state) => {
@@ -8,7 +8,7 @@ export const imageAnalyzer = async (state) => {
     const llm = await getModel('imageAnalyzer');
 
     const imageBuffer = await fs.readFile(state.file.path);
-    const base64image = imageBuffer.toString('base64');
+    const base64Image = imageBuffer.toString('base64');
 
     const messages = [
       new SystemMessage(
@@ -58,6 +58,6 @@ export const imageAnalyzer = async (state) => {
       aiResponse: '❌ Failed to analyze file',
     };
   } finally {
-    fs.unlink(state.file.path);
+    await fs.unlink(state.file.path);
   }
 };

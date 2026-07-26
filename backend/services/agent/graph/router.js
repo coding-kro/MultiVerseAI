@@ -8,6 +8,8 @@ export const router = async (state) => {
     };
   }
 
+  console.log('file in router', state.file.mimetype);
+
   if (state.file.mimetype === 'application/pdf') {
     return {
       ...state,
@@ -15,7 +17,7 @@ export const router = async (state) => {
     };
   }
 
-  if (state.file.startsWith === 'image/') {
+  if (state.file?.mimetype?.startsWith('image/')) {
     return {
       ...state,
       agent: 'imageAnalyzer',

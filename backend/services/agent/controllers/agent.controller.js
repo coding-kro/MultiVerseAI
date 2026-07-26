@@ -5,6 +5,9 @@ import { addMessage } from '../config/memory.js';
 export const agent = async (req, res) => {
   const { prompt, conversationId, agent } = req.body;
   const file = req.file;
+
+  console.log('file', file);
+
   const userId = req.headers['x-user-id'];
 
   if (!prompt || !conversationId) {
@@ -30,6 +33,8 @@ export const agent = async (req, res) => {
       userId,
       file,
     });
+
+    console.log('RESULT', result);
 
     const response = result?.aiResponse;
     const images = result?.images || [];
@@ -61,6 +66,9 @@ export const agent = async (req, res) => {
       artifacts,
     });
   } catch (error) {
+    console.error(error);
+    console.error(error.stack);
+
     return res.status(500).json({
       message: `Error in agent controller ${error.message || error}`,
     });

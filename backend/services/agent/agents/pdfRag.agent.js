@@ -14,7 +14,7 @@ export const pdfRag = async (state) => {
       data: buffer,
     });
 
-    const result = pdf.getText();
+    const result = await pdf.getText();
 
     const text = result.text;
 
@@ -31,7 +31,7 @@ export const pdfRag = async (state) => {
 
     const releventDocs = await store.similaritySearch(state.prompt, 5);
 
-    const context = releventDocs.map((d) => d.pageContent).join('/n/n');
+    const context = releventDocs.map((d) => d.pageContent).join('\n\n');
 
     const llm = await getModel('pdf-rag');
 
@@ -58,13 +58,14 @@ export const pdfRag = async (state) => {
         `),
     ];
 
-    const response = llm.invoke(messages);
+    const response = await llm.invoke(messages);
+    console.log('RESPONSE', response);
 
     await deductCredits(state.userId, 'pdf');
 
     return {
       ...state,
-      aiResponse: response.context,
+      aiResponse: response.content,
     };
   } catch (error) {
     console.log(error);

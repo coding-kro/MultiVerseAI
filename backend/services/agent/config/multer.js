@@ -13,18 +13,18 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename(req, file, cb) {
-    cb(null, `${Date.now}-${file.originalname}`);
+    cb(null, `${Date.now()}-${file.originalname}`);
   },
 });
 
 const fileFilter = (req, file, cb) => {
   if (
     file.mimetype == 'application/pdf' ||
-    file.mimetype.startsWith('image/')
+    file?.mimetype?.startsWith('image/')
   ) {
-    cd(null, true);
+    cb(null, true);
   } else {
-    cb(new Error('only PDF and Images are allowed.'));
+    cb(new Error('only PDF and Images are allowed.'), false);
   }
 };
 
