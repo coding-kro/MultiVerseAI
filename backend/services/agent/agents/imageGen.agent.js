@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { getModel } from '../config/llmModels.js';
 import uploadFile from '../utils/uploadFile.js';
+import { deductCredits } from '../utils/deductCredits.js';
 
 export const imageGenAgent = async (state) => {
   try {
@@ -37,6 +38,8 @@ export const imageGenAgent = async (state) => {
     const imageRes = await axios.get(imageUrl, {
       responseType: 'arraybuffer',
     });
+
+    await deductCredits(state.userId, 'imagegen');
 
     const imageBuffer = Buffer.from(imageRes.data);
 

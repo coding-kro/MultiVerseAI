@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  deductCredits,
   loginUserController,
   logoutUserController,
   updateUserPayment,
@@ -10,3 +11,4 @@ export const router = Router();
 router.post('/login', loginUserController);
 router.get('/logout', logoutUserController);
 router.post('/update-plan', updateUserPayment);
+router.post('/deduct-credits', deductCredits);

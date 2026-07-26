@@ -4,6 +4,7 @@ import { addMessage } from '../config/memory.js';
 
 export const agent = async (req, res) => {
   const { prompt, conversationId, agent } = req.body;
+  const userId = req.headers['x-user-id'];
 
   if (!prompt || !conversationId) {
     return res
@@ -25,6 +26,7 @@ export const agent = async (req, res) => {
       prompt,
       conversationId,
       agent,
+      userId,
     });
 
     const response = result?.aiResponse;

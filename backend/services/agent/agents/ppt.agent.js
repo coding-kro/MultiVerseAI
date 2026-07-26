@@ -1,4 +1,5 @@
 import { getModel } from '../config/llmModels.js';
+import { deductCredits } from '../utils/deductCredits.js';
 import { generatePpt } from '../utils/generatePpt.js';
 import uploadFile from '../utils/uploadFile.js';
 
@@ -46,6 +47,8 @@ export const pptAgent = async (state) => {
     // console.log(JSON.parse(res.content));
 
     const data = JSON.parse(res.content);
+
+    await deductCredits(state.userId, 'ppt');
 
     const ppt = await generatePpt(data);
 
