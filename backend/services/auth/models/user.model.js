@@ -20,6 +20,23 @@ const userSchema = new Schema(
     avatar: {
       type: String,
     },
+    plan: {
+      type: String,
+      default: 'free',
+    },
+    credits: {
+      type: Number,
+      default: 100,
+      min: [0, 'Credits cannot be negative'],
+    },
+    totalCredits: {
+      type: Number,
+      default: 100,
+      min: [0, 'Total credits cannot be negative'],
+    },
+    planExpiresAt: {
+      type: Date,
+    },
   },
   { timestamps: true },
 );

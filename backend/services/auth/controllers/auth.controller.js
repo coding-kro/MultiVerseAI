@@ -28,6 +28,12 @@ export const loginUserController = async (req, res) => {
     }
     const sessionId = crypto.randomUUID();
 
+    const userSessionID = `user-session:${user._id.toString()}`;
+
+    await redisClient.set(userSessionID, sessionId, {
+      EX: 7 * 24 * 60 * 60,
+    });
+
     const sessionKey = `session:${sessionId}`;
 
     await redisClient.set(
@@ -37,6 +43,10 @@ export const loginUserController = async (req, res) => {
         name: user.name,
         email: user.email,
         avatar: user.avatar,
+        plan: user.plan,
+        credits: user.credits,
+        totalCredits: user.totalCredits,
+        planExpiresAt: user.planExpiresAt,
       }),
       {
         EX: 7 * 24 * 60 * 60,
@@ -78,6 +88,71 @@ export const logoutUserController = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: `Error in logoutUserController: ${error.message || error}`,
+    });
+  }
+};
+
+export const updateUserPayment = async (req, res) => {
+  try {
+    const { plan, credits, userId } = req.body;
+
+    if (!userId || credits === undefined || !plan) {
+      return res.status(400).json({
+        success: false,
+        message: 'Missing required fields (userId, plan, credits)',
+      });
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    user.plan = plan;
+    user.credits += credits;
+    user.totalCredits += credits;
+    user.planExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
+    await user.save();
+
+    const userSessionID = `user-session:${user?._id}`;
+
+    const sessionId = await redisClient.get(userSessionID);
+
+    if (sessionId) {
+      const sessionKey = `session:${sessionId}`;
+
+      await redisClient.set(
+        sessionKey,
+        JSON.stringify({
+          userId: user._id,
+          name: user.name,
+          email: user.email,
+          avatar: user.avatar,
+          plan: user.plan,
+          credits: user.credits,
+          totalCredits: user.totalCredits,
+          planExpiresAt: user.planExpiresAt,
+        }),
+        {
+          EX: 7 * 24 * 60 * 60,
+        },
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: ' user payment updated successfully',
+    });
+  } catch (error) {
+    console.error('Error in updateUserPayment:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error during payment update',
     });
   }
 };

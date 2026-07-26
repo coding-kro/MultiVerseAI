@@ -18,11 +18,13 @@ import {
 } from '../redux/conversationSlice.js';
 import logout from '../features/logout.js';
 import { setUserdata } from '../redux/userSlice.js';
+import BillingDrawer from './BillingDrawer.jsx';
 
 const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [showBilling, setShowBilling] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -68,7 +70,7 @@ const Sidebar = () => {
         <div
           onClick={() => setCollapsed(true)}
           className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ease-in-out"
-          aria-hidden="true"
+          aria-hidden="false"
         />
       )}
 
@@ -272,11 +274,14 @@ const Sidebar = () => {
                   <p className="text-[13.5px] font-semibold text-slate-100 truncate">
                     {userData?.name || 'User'}
                   </p>
-                  <p className="text-[11px] text-slate-600 mt-px">Free plan</p>
+                  <p className="text-[11px] text-slate-600 mt-px">
+                    {userData?.plan || 'free plan'}
+                  </p>
                 </div>
 
                 <div className="flex gap-1">
                   <button
+                    onClick={() => setShowBilling(true)}
                     aria-label="Subscription"
                     className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/10 hover:text-slate-400 transition-all duration-150"
                   >
@@ -299,7 +304,7 @@ const Sidebar = () => {
           </div>
         </div>
       </div>
-
+      <BillingDrawer open={showBilling} onClose={() => setShowBilling(false)} />
       <div
         aria-hidden="true"
         className={`hidden lg:block shrink-0 transition-all duration-300 ease-in-out ${
