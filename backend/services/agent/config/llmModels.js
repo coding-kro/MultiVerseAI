@@ -38,6 +38,8 @@ export const getModel = async (agent) => {
       return groq;
     case 'imageGen':
       return groq;
+    case 'imageAnalyzer':
+      return gemini;
 
     default:
       return groq;
