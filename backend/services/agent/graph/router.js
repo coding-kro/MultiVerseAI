@@ -8,9 +8,9 @@ export const router = async (state) => {
     };
   }
 
-  console.log('file in router', state.file.mimetype);
+  // console.log('file in router', state.file.mimetype);
 
-  if (state.file.mimetype === 'application/pdf') {
+  if (state?.file?.mimetype === 'application/pdf') {
     return {
       ...state,
       agent: 'pdfRag',

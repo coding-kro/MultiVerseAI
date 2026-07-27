@@ -9,7 +9,9 @@ const MessageList = () => {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({
+      behavior: 'smooth',
+    });
   }, [messages]);
 
   const suggestions = [
@@ -19,27 +21,44 @@ const MessageList = () => {
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto px-6 py-6 scrollbar-none [&::-webkit-scrollbar]:hidden flex flex-col">
+    <div className="w-full h-full px-3 sm:px-5 md:px-8 lg:px-10 py-4 sm:py-6 flex flex-col overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
       {!messages || messages.length === 0 || !selectedConversation ? (
-        <div className="h-full flex flex-col items-center justify-center gap-4 text-center my-auto">
-          <div className="flex flex-col gap-1.5">
-            <h1 className="text-[20px] font-semibold text-slate-200 tracking-tight">
+        <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
+          <div className="space-y-2">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold text-slate-200">
               MultiVerse AI
             </h1>
-            <p className="text-[15px] font-semibold text-slate-400 tracking-tight">
+
+            <p className="text-sm sm:text-base md:text-lg font-medium text-slate-400">
               How can I help you?
             </p>
-            <p className="text-[13px] text-slate-600 max-w-65 leading-relaxed">
-              Ask me anything - code, ideas, explanations, or just a quick
-              question
+
+            <p className="text-xs sm:text-sm md:text-base text-slate-500 max-w-xs sm:max-w-md md:max-w-lg leading-relaxed mx-auto">
+              Ask me anything — code, ideas, explanations, or just a quick
+              question.
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-2 mt-1">
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mt-6 max-w-2xl">
             {suggestions.map((suggestion) => (
               <button
                 key={suggestion}
-                className="text-[12px] text-slate-400 bg-white/4 border border-white/7 px-3.5 py-1.5 rounded-lg hover:bg-white/8 hover:text-slate-200 transition-colors duration-150 cursor-pointer"
+                className="
+                  text-xs sm:text-sm
+                  px-3 py-2
+                  sm:px-4 sm:py-2.5
+                  rounded-lg
+                  bg-white/5
+                  border border-white/10
+                  text-slate-400
+                  hover:bg-white/10
+                  hover:text-slate-200
+                  transition-all
+                  duration-200
+                  cursor-pointer
+                  w-full
+                  sm:w-auto
+                "
               >
                 {suggestion}
               </button>
@@ -47,7 +66,7 @@ const MessageList = () => {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-5 w-full pb-4 space-y-5">
+        <div className="flex flex-col gap-4 sm:gap-5 w-full pb-6">
           {messages.map((msg, index) => (
             <MessageBubble
               key={msg._id || index}

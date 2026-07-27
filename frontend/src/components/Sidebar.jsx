@@ -20,8 +20,7 @@ import logout from '../features/logout.js';
 import { setUserdata } from '../redux/userSlice.js';
 import BillingDrawer from './BillingDrawer.jsx';
 
-const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(false);
+const Sidebar = ({ open, setOpen }) => {
   const [imageError, setImageError] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [showBilling, setShowBilling] = useState(false);
@@ -66,32 +65,31 @@ const Sidebar = () => {
   return (
     <>
       {/* 1. Mobile Backdrop Overlay */}
-      {!collapsed && (
+      {open && (
         <div
-          onClick={() => setCollapsed(true)}
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden transition-opacity duration-300 ease-in-out"
-          aria-hidden="false"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden transition-opacity duration-300"
         />
       )}
 
       {/* 2. Persistent Sidebar Container (Fixed positioned) */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 h-screen bg-[#0d0f14] border-r border-white/10 flex flex-col shrink-0 transition-all duration-300 ease-in-out
+        className={`fixed inset-y-0 left-0 z-50 h-dvh bg-[#0d0f14] border-r border-white/10 flex flex-col shrink-0 transition-all duration-300 ease-in-out
           ${
-            collapsed
-              ? '-translate-x-full lg:translate-x-0 w-64 lg:w-14'
-              : 'translate-x-0 w-64'
+            open
+              ? 'translate-x-0 w-[85vw] sm:w-72 lg:w-64 xl:w-72'
+              : '-translate-x-full lg:translate-x-0 w-[85vw] sm:w-72 lg:w-14'
           }
         `}
       >
         {/* MINI SIDEBAR CONTENT */}
         <div
           className={`flex-col items-center py-4 h-full hidden lg:flex absolute inset-0 transition-opacity duration-200 ${
-            collapsed ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            !open ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
           <button
-            onClick={() => setCollapsed(false)}
+            onClick={() => setOpen(true)}
             aria-label="Expand sidebar"
             className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-white/5 transition-colors duration-150 bg-transparent border-none cursor-pointer mb-1"
           >
@@ -99,7 +97,10 @@ const Sidebar = () => {
           </button>
 
           <button
-            onClick={() => dispatch(setSelectConversation(null))}
+            onClick={() => {
+              dispatch(setSelectConversation(null));
+              setOpen(!open);
+            }}
             disabled={isCreating}
             aria-label="New chat"
             className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-white/5 transition-colors duration-150 bg-transparent border-none cursor-pointer disabled:opacity-50"
@@ -156,14 +157,14 @@ const Sidebar = () => {
 
         {/* FULL SIDEBAR CONTENT */}
         <div
-          className={`flex flex-col h-full w-64 transition-opacity duration-200 ${
-            collapsed ? 'opacity-0 lg:pointer-events-none' : 'opacity-100'
+          className={`flex flex-col h-full w-full lg:w-64 xl:w-72 transition-opacity duration-200 ${
+            !open ? 'opacity-0 lg:pointer-events-none' : 'opacity-100'
           }`}
         >
           {/* Header */}
           <div className="flex items-center gap-2 px-4 py-4 border-b border-white/10 shrink-0">
             <button
-              onClick={() => setCollapsed(true)}
+              onClick={() => setOpen(false)}
               aria-label="Collapse sidebar"
               className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/5 transition-colors duration-150 bg-transparent border-none cursor-pointer"
             >
@@ -176,7 +177,10 @@ const Sidebar = () => {
               free
             </span>
             <button
-              onClick={() => dispatch(setSelectConversation(null))}
+              onClick={() => {
+                dispatch(setSelectConversation(null));
+                setOpen(!open);
+              }}
               disabled={isCreating}
               aria-label="New chat"
               className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/5 transition-colors duration-150 bg-transparent border-none cursor-pointer disabled:opacity-50"
@@ -188,7 +192,10 @@ const Sidebar = () => {
           {/* New chat */}
           <div className="px-4 pt-4 pb-1 shrink-0">
             <button
-              onClick={() => dispatch(setSelectConversation(null))}
+              onClick={() => {
+                dispatch(setSelectConversation(null));
+                setOpen(!open);
+              }}
               disabled={isCreating}
               className="w-full flex items-center justify-center gap-2 text-sm font-medium text-white bg-linear-to-br from-indigo-500 to-violet-700 rounded-xl py-2.5 border-none cursor-pointer hover:opacity-90 transition-opacity duration-150 disabled:opacity-70 disabled:cursor-not-allowed"
             >
@@ -218,7 +225,7 @@ const Sidebar = () => {
                   key={conv?._id}
                   onClick={() => {
                     dispatch(setSelectConversation(conv));
-                    if (window.innerWidth < 1024) setCollapsed(true);
+                    if (window.innerWidth < 1024) setOpen(false);
                   }}
                   className={`flex items-center gap-2.5 cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150 ${
                     isActive
@@ -307,8 +314,8 @@ const Sidebar = () => {
       <BillingDrawer open={showBilling} onClose={() => setShowBilling(false)} />
       <div
         aria-hidden="true"
-        className={`hidden lg:block shrink-0 transition-all duration-300 ease-in-out ${
-          collapsed ? 'w-14' : 'w-64'
+        className={`hidden lg:block shrink-0 transition-all duration-300 ${
+          !open ? 'w-14' : 'w-64 xl:w-72'
         }`}
       />
     </>

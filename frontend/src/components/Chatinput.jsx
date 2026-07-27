@@ -68,7 +68,7 @@ const Chatinput = () => {
     //   agent: selectedAgent,
     // };
 
-    console.log(selectedFile);
+    // console.log(selectedFile);
 
     const formData = new FormData();
     formData.append('prompt', value.trim());
@@ -147,7 +147,7 @@ const Chatinput = () => {
 
         {selectedFile && (
           <div className="my-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/4 px-3 py-2">
               {selectedFile?.type === 'application/pdf' ? (
                 <FileText size={16} className="text-red-400" />
               ) : (
