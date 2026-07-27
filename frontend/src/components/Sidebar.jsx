@@ -174,7 +174,7 @@ const Sidebar = ({ open, setOpen }) => {
               MultiVerse AI
             </span>
             <span className="text-[10px] font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide">
-              free
+              {userData?.plan || 'free'}
             </span>
             <button
               onClick={() => {

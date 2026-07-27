@@ -15,7 +15,11 @@ import {
 import { useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import sendMessage from '../features/sendMessage.js';
-import { addMessage, setArtifacts } from '../redux/messageSlice.js';
+import {
+  addMessage,
+  setArtifacts,
+  setIsLoadingAni,
+} from '../redux/messageSlice.js';
 import { createConversation } from '../features/createConversation.js';
 import {
   addConversation,
@@ -34,6 +38,7 @@ const Chatinput = () => {
   const dispatch = useDispatch();
 
   const handleSendMessage = async () => {
+    dispatch(setIsLoadingAni(true));
     const trimmedValue = value.trim();
 
     if (!trimmedValue || isLoading) return;
@@ -74,7 +79,9 @@ const Chatinput = () => {
     formData.append('prompt', value.trim());
     formData.append('conversationId', conversation?._id);
     formData.append('agent', selectedAgent);
-    formData.append('file', selectedFile);
+    if (selectedFile) {
+      formData.append('file', selectedFile);
+    }
 
     dispatch(addMessage({ role: 'user', content: trimmedValue }));
     setValue('');
@@ -82,6 +89,8 @@ const Chatinput = () => {
 
     try {
       const data = await sendMessage(formData);
+
+      dispatch(setIsLoadingAni(false));
 
       setSelectedFile(null);
 

@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import MessageBubble from './MessageBubble';
+import LoadingAnimation from './LoadingAnimation';
 
 const MessageList = () => {
   const { selectedConversation } = useSelector((state) => state.conversation);
-  const { messages } = useSelector((state) => state.message);
+  const { messages, isLoadingAni } = useSelector((state) => state.message);
 
   const messagesEndRef = useRef(null);
 
@@ -76,9 +77,10 @@ const MessageList = () => {
             />
           ))}
 
-          <div ref={messagesEndRef} />
+          {isLoadingAni && <LoadingAnimation />}
         </div>
       )}
+      <div ref={messagesEndRef} />
     </div>
   );
 };
