@@ -11,8 +11,9 @@ import {
   Globe,
   ImageIcon,
   X,
+  MicOff,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import sendMessage from '../features/sendMessage.js';
 import {
@@ -33,9 +34,60 @@ const Chatinput = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState('auto');
   const [selectedFile, setSelectedFile] = useState(null);
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
   const fileRef = useRef(null);
   const { selectedConversation } = useSelector((state) => state.conversation);
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) return;
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+
+      setValue(transcript);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    // Save the instance
+    recognitionRef.current = recognition;
+
+    return () => {
+      recognition.stop();
+    };
+  }, []);
+
+  const toggleMic = () => {
+    if (!recognitionRef.current) {
+      alert('Speech recognition is not supported.');
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
+    }
+  };
 
   const handleSendMessage = async () => {
     dispatch(setIsLoadingAni(true));
@@ -66,14 +118,6 @@ const Chatinput = () => {
         }),
       );
     }
-
-    // const payload = {
-    //   prompt: trimmedValue,
-    //   conversationId: conversation?._id,
-    //   agent: selectedAgent,
-    // };
-
-    // console.log(selectedFile);
 
     const formData = new FormData();
     formData.append('prompt', value.trim());
@@ -194,7 +238,7 @@ const Chatinput = () => {
           disabled={isLoading}
           placeholder="Ask Anything..."
           rows={3}
-          className="w-full bg-transparent outline-none resize-none text-[14px] text-slate-200 placeholder:text-slate-600 leading-relaxed scrollbar-none [&::-webkit-scrollbar]:hidden disabled:opacity-50"
+          className="w-full pt-1.5 bg-transparent outline-none resize-none text-[14px] text-slate-200 placeholder:text-slate-600 leading-relaxed scrollbar-none [&::-webkit-scrollbar]:hidden disabled:opacity-50"
         />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
@@ -218,10 +262,15 @@ const Chatinput = () => {
               <Paperclip size={16} />
             </button>
             <button
+              onClick={toggleMic}
               disabled={isLoading}
-              className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-400 hover:bg-white/5 border border-transparent hover:border-white/6 transition-all duration-150 bg-transparent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-150 cursor-pointer ${
+                isListening
+                  ? 'bg-red-500 text-white'
+                  : 'text-slate-600 hover:bg-white/5'
+              } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
-              <Mic size={16} />
+              {isListening ? <Mic size={16} /> : <MicOff size={16} />}
             </button>
           </div>
           <button
