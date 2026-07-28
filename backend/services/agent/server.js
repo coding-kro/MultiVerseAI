@@ -2,7 +2,7 @@ import express from 'express';
 import 'dotenv/config';
 import { connectDB } from './db/db.js';
 import { router as agentRouter } from './routes/agent.route.js';
-import { connectRedis } from '../../shared/redis/redis.js';
+import { connectRedis } from './shared/redis/redis.js';
 
 const port = process.env.PORT || 8003;
 

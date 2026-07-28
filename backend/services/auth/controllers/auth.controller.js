@@ -2,7 +2,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { app } from '../config/firebase.js';
 import { User } from '../models/user.model.js';
 import crypto from 'crypto';
-import { redisClient } from '../../../shared/redis/redis.js';
+import { redisClient } from '../shared/redis/redis.js';
 
 export const loginUserController = async (req, res) => {
   try {

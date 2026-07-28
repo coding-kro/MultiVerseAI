@@ -2,7 +2,7 @@ import express from 'express';
 import 'dotenv/config';
 import { connectDB } from './db/db.js';
 import { router as authRoute } from './routes/auth.route.js';
-import { connectRedis } from '../../shared/redis/redis.js';
+import { connectRedis } from './shared/redis/redis.js';
 import cookieParser from 'cookie-parser';
 
 const port = process.env.PORT || 8001;

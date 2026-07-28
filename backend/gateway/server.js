@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 
 import { router as userRoute } from './routes/user.route.js';
-import { connectRedis } from '../shared/redis/redis.js';
+import { connectRedis } from './shared/redis/redis.js';
 import { proxyWithHeader } from './utils/proxyWithHeader.js';
 import { protect } from './middleware/auth.middleware.js';
 

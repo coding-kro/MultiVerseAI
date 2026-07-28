@@ -1,4 +1,4 @@
-import { redisClient } from '../../../shared/redis/redis.js';
+import { redisClient } from '../shared/redis/redis.js';
 import { getMessages } from '../utils/getMessages.js';
 
 export const getMemory = async (conversationId) => {
