@@ -6,9 +6,12 @@ import {
 import { getModel } from '../config/llmModels.js';
 import { getMemory } from '../config/memory.js';
 import { deductCredits } from '../utils/deductCredits.js';
+import { checkAgentLimit } from '../config/agentLimit.js';
 
 export const chatAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, 'chat');
+
     const llm = await getModel('chat');
 
     const history = await getMemory(state.conversationId);
@@ -72,7 +75,7 @@ export const chatAgent = async (state) => {
   } catch (error) {
     return {
       ...state,
-      aiResponse: '❌ Failrd to generate response',
+      aiResponse: error?.data?.message || '❌ Failed to generate response',
     };
   }
 };

@@ -2,9 +2,12 @@ import axios from 'axios';
 import { getModel } from '../config/llmModels.js';
 import uploadFile from '../utils/uploadFile.js';
 import { deductCredits } from '../utils/deductCredits.js';
+import { checkAgentLimit } from '../config/agentLimit.js';
 
 export const imageGenAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, 'image');
+
     const llm = await getModel('imageGen');
 
     const res = await llm.invoke(`
@@ -56,9 +59,11 @@ export const imageGenAgent = async (state) => {
       aiResponse: `# 🖼️ Image Generated Successfully\n\n![Generated Image](${uploadedImage.url})\n\n[⬇️ Download Image](${downloadUrl})`,
     };
   } catch (error) {
+    console.log(error);
+
     return {
       ...state,
-      aiResponse: '❌ Failed to generate Image',
+      aiResponse: error?.data?.message || '❌ Failed to generate Image',
     };
   }
 };

@@ -1,11 +1,15 @@
+import { checkAgentLimit } from '../config/agentLimit.js';
 import { getModel } from '../config/llmModels.js';
 import { deductCredits } from '../utils/deductCredits.js';
 
 export const codingAgent = async (state) => {
-  const intentLlm = await getModel('intent');
-  const llm = await getModel('coding');
+  try {
+    await checkAgentLimit(state.userId, 'coding');
 
-  const intentRes = await intentLlm.invoke(`    
+    const intentLlm = await getModel('intent');
+    const llm = await getModel('coding');
+
+    const intentRes = await intentLlm.invoke(`    
 You are an intent classifier.
 
 Return ONLY one of these values (no markdown, no extra punctuation):
@@ -22,10 +26,10 @@ User Request:
 ${state.prompt}
     `);
 
-  const intent = intentRes.content;
-  // console.log(intent);
-  if (intent === 'CODE_GENERATION') {
-    const prompt = `
+    const intent = intentRes.content;
+    // console.log(intent);
+    if (intent === 'CODE_GENERATION') {
+      const prompt = `
     You are MultiVerse AI Coding Agent.
 
     Generate the requested project.
@@ -88,36 +92,36 @@ ${state.prompt}
     ${state.prompt}
     `;
 
-    const res = await llm.invoke(prompt);
+      const res = await llm.invoke(prompt);
 
-    // console.log('CODING AGENT', res.content);
+      // console.log('CODING AGENT', res.content);
 
-    let data;
-    try {
-      data = JSON.parse(res.content);
-    } catch (error) {
-      console.error('Invalid JSON');
-      console.error(res.content);
-      throw err;
+      let data;
+      try {
+        data = JSON.parse(res.content);
+      } catch (error) {
+        console.error('Invalid JSON');
+        console.error(res.content);
+        throw err;
+      }
+
+      await deductCredits(state.userId, 'coding');
+
+      return {
+        ...state,
+        aiResponse: 'Code Generated Successfully',
+        artifacts: [
+          {
+            id: Date.now(),
+            type: 'Project',
+            files: data.files || [],
+            title: state.prompt,
+          },
+        ],
+      };
     }
 
-    await deductCredits(state.userId, 'coding');
-
-    return {
-      ...state,
-      aiResponse: 'Code Generated Successfully',
-      artifacts: [
-        {
-          id: Date.now(),
-          type: 'Project',
-          files: data.files || [],
-          title: state.prompt,
-        },
-      ],
-    };
-  }
-
-  const res = await llm.invoke(`
+    const res = await llm.invoke(`
     The user's request is:
 
     ${intent}
@@ -144,13 +148,20 @@ ${state.prompt}
     ${state.prompt}
     `);
 
-  const data = res.content;
+    const data = res.content;
 
-  await deductCredits(state.userId, 'coding');
+    await deductCredits(state.userId, 'coding');
 
-  return {
-    ...state,
-    aiResponse: data,
-    artifacts: [],
-  };
+    return {
+      ...state,
+      aiResponse: data,
+      artifacts: [],
+    };
+  } catch (error) {
+    return {
+      ...state,
+      aiResponse: error?.data?.message || '❌ Failed to generate code',
+      artifacts: [],
+    };
+  }
 };

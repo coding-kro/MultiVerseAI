@@ -1,3 +1,4 @@
+import { checkAgentLimit } from '../config/agentLimit.js';
 import { getModel } from '../config/llmModels.js';
 import { deductCredits } from '../utils/deductCredits.js';
 import { generatePdf } from '../utils/generatePdf.js';
@@ -5,6 +6,8 @@ import uploadFile from '../utils/uploadFile.js';
 
 export const pdfAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, 'pdf');
+
     const llm = await getModel('pdf');
 
     const prompt = ` 
@@ -62,7 +65,7 @@ export const pdfAgent = async (state) => {
     console.log(error);
     return {
       ...state,
-      aiResponse: '❌ Failed to generate PDF...',
+      aiResponse: error?.data?.message || '❌ Failed to generate PDF...',
     };
   }
 };

@@ -1,8 +1,11 @@
+import { checkAgentLimit } from '../config/agentLimit.js';
 import { searchTool } from '../config/tavily.js';
 import { deductCredits } from '../utils/deductCredits.js';
 
 export const searchAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, 'search');
+
     if (!state.prompt) {
       throw new Error('Search prompt is missing');
     }
@@ -22,6 +25,7 @@ export const searchAgent = async (state) => {
     console.error('SEARCH AGENT ERROR:', error.message);
     return {
       ...state,
+      aiResponse: error?.data?.message || '❌ Failed to generate response...',
       searchResults: [],
       images: [],
     };

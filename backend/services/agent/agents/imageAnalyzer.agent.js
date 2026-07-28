@@ -2,9 +2,12 @@ import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { getModel } from '../config/llmModels.js';
 import fs from 'fs/promises';
 import { deductCredits } from '../utils/deductCredits.js';
+import { checkAgentLimit } from '../config/agentLimit.js';
 
 export const imageAnalyzer = async (state) => {
   try {
+    await checkAgentLimit(state.userId, 'image');
+
     const llm = await getModel('imageAnalyzer');
 
     const imageBuffer = await fs.readFile(state.file.path);
@@ -55,7 +58,7 @@ export const imageAnalyzer = async (state) => {
 
     return {
       ...state,
-      aiResponse: '❌ Failed to analyze file',
+      aiResponse: error?.data?.message || '❌ Failed to analyze file',
     };
   } finally {
     await fs.unlink(state.file.path);

@@ -1,3 +1,4 @@
+import { checkAgentLimit } from '../config/agentLimit.js';
 import { getModel } from '../config/llmModels.js';
 import { deductCredits } from '../utils/deductCredits.js';
 import { generatePpt } from '../utils/generatePpt.js';
@@ -5,6 +6,8 @@ import uploadFile from '../utils/uploadFile.js';
 
 export const pptAgent = async (state) => {
   try {
+    await checkAgentLimit(state.userId, 'ppt');
+
     const llm = await getModel('ppt');
 
     const prompt = `
@@ -75,7 +78,7 @@ export const pptAgent = async (state) => {
     console.log(error);
     return {
       ...state,
-      aiResponse: '❌ Failed to generate PPT...',
+      aiResponse: error?.data?.message || '❌ Failed to generate PPT...',
     };
   }
 };
