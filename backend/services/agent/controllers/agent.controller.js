@@ -6,7 +6,7 @@ export const agent = async (req, res, next) => {
   const { prompt, conversationId, agent } = req.body;
   const file = req.file;
 
-  console.log('file', file);
+
 
   const userId = req.headers['x-user-id'];
 
@@ -34,7 +34,7 @@ export const agent = async (req, res, next) => {
       file,
     });
 
-    console.log('RESULT', result);
+    // console.log('RESULT', result);
 
     const response = result?.aiResponse;
     const images = result?.images || [];

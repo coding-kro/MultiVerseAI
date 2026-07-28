@@ -62,7 +62,6 @@ export const pdfRag = async (state) => {
     ];
 
     const response = await llm.invoke(messages);
-    console.log('RESPONSE', response);
 
     await deductCredits(state.userId, 'pdf');
 

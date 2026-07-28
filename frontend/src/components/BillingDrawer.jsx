@@ -35,11 +35,11 @@ const BillingDrawer = ({ open, onClose }) => {
         description: `${data?.plan?.name} Plan`,
         order_id: data?.order?.id,
         handler: async (response) => {
-          console.log(response);
+          // console.log(response);
 
           try {
             const data = await verifyPayment(response);
-            console.log(data);
+            // console.log(data);
           } catch (error) {
             console.log(error);
           }
