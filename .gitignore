@@ -2,3 +2,6 @@
 node_modules
 info.txt
 myassets
+# Firebase service account credentials
+serviceAccountKey.json
+**/serviceAccountKey.json
