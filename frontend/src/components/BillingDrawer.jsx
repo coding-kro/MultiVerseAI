@@ -12,13 +12,13 @@ const BillingDrawer = ({ open, onClose }) => {
 
   const plans = [
     {
-      name: 'Starter',
-      price: '₹199',
+      name: 'starter',
+      price: 199,
       credits: 500,
     },
     {
-      name: 'Pro',
-      price: '₹499',
+      name: 'pro',
+      price: 499,
       credits: 1000,
     },
   ];
@@ -122,10 +122,13 @@ const BillingDrawer = ({ open, onClose }) => {
                   key={plan.name}
                   className="rounded-xl border border-white/10 p-4"
                 >
-                  <h3 className="text-white font-semibold">{plan.name} Plan</h3>
+                  <h3 className="text-white font-semibold">
+                    {plan.name.charAt(0).toUpperCase() + plan.name.slice(1)}{' '}
+                    Plan
+                  </h3>
 
                   <p className="text-indigo-400 text-2xl font-bold mt-2">
-                    {plan.price}
+                    ₹{plan.price}
                   </p>
 
                   <p className="text-slate-400 text-sm mt-1">
